@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "br.com.memosin.app",
+        "sha256_cert_fingerprints": ["7F:40:79:4A:19:C2:B3:A0:40:F5:2B:93:1E:04:43:36:6D:7A:41:5A:1D:46:1F:59:FD:8E:BD:FA:86:AE:88:73"]
+      }
+    }]
