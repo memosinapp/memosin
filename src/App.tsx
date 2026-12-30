@@ -368,7 +368,7 @@ export default function App() {
               </div>
             ))}
           </div>
-          {!DEMO_MODE && <p className="muted">O pagamento é feito fora do app (link de assinatura); depois da confirmação, o plano é liberado na sua conta.</p>}
+          {!DEMO_MODE && <p className="muted">Para mudar de plano, acesse nosso site. Depois da confirmação, o plano é liberado na sua conta.</p>}
           <button className="btn secondary" style={{ marginTop: 14 }} onClick={() => setView('home')}>Voltar</button>
         </section>
       )}
