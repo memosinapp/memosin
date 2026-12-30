@@ -1,0 +1,816 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="description" content="MemoSin — a memória do seu condomínio, em dia. Apoio ao síndico na correria, do primeiro condomínio em diante: manutenções preventivas, vistorias, laudos e prazos num só lugar.">
+<link rel="icon" href="data:,">
+<title>MemoSin — A memória do seu condomínio, em dia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FAF7F2; --ink:#16324F; --ink-soft:#47617B; --muted:#6B7F93;
+  --blue:#2F6BFF; --violet:#7C5CFF; --amber:#F2A93B; --amber-deep:#B97A12;
+  --mint:#10B981; --mint-bg:#D9F2E6; --warn:#D97706; --warn-bg:#FDEBD3;
+  --bad:#B3402E; --bad-bg:#F9E1DC; --lav:#EEF2FF; --lav-deep:#DCE6FF;
+  --card:#FFFFFF; --line:#E7DFD2; --line-blue:#E1E8F5;
+  --grad:linear-gradient(120deg,var(--blue),var(--violet));
+  --shadow:0 18px 45px -18px rgba(22,50,79,.22);
+  --shadow-sm:0 8px 24px -12px rgba(22,50,79,.18);
+  --r:26px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  overflow-x:hidden;
+}
+h1,h2,h3,.display{font-family:"Plus Jakarta Sans",Inter,sans-serif;line-height:1.12;letter-spacing:-.02em;margin:0}
+p{margin:0}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+section{padding:84px 0}
+.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- nav ---------- */
+.nav{position:sticky;top:0;z-index:50;background:rgba(250,247,242,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:28px;height:68px}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none;font-family:"Plus Jakarta Sans",Inter,sans-serif;font-weight:800;font-size:1.32rem;letter-spacing:-.03em}
+.logo-mark{position:relative;width:38px;height:38px;border-radius:12px;background:var(--grad);color:#fff;display:grid;place-items:center;font-size:1.25rem;box-shadow:0 8px 18px -8px rgba(80,90,255,.7);flex:none}
+.logo-mark::after{content:"";position:absolute;right:6px;top:0;width:8px;height:15px;background:var(--amber);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%);border-radius:0 0 2px 2px}
+.logo em{font-style:normal;color:var(--violet)}
+.nav-links{display:flex;gap:4px;margin-left:auto}
+.nav-links a{text-decoration:none;font-weight:600;font-size:.95rem;color:var(--ink-soft);padding:10px 14px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+.nav-links a:hover{background:var(--lav);color:var(--ink)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;text-decoration:none;font-weight:700;font-size:1rem;border:0;border-radius:999px;padding:14px 26px;min-height:52px;transition:transform .15s ease,box-shadow .15s ease}
+.btn-grad{background:var(--grad);color:#fff;box-shadow:0 14px 28px -12px rgba(79,92,255,.75)}
+.btn-grad:hover{transform:translateY(-2px);box-shadow:0 18px 32px -12px rgba(79,92,255,.8)}
+.btn-ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line-blue);box-shadow:var(--shadow-sm)}
+.btn-ghost:hover{border-color:var(--lav-deep);transform:translateY(-2px)}
+.btn-nav{padding:11px 20px;min-height:44px;font-size:.95rem}
+.btn svg{width:18px;height:18px;flex:none}
+
+/* ---------- stickers & chips ---------- */
+.sticker{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:.82rem;letter-spacing:.01em;padding:7px 14px;border-radius:999px;border:1.5px dashed rgba(22,50,79,.22);background:#fff;box-shadow:var(--shadow-sm)}
+.sticker.amber{background:#FFF3DC;border-color:rgba(242,169,59,.65);color:#8A5A08;transform:rotate(-1.6deg)}
+.sticker.lav{background:var(--lav);border-color:var(--lav-deep);color:#3D4FB8;transform:rotate(1.2deg)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:.76rem;font-weight:700;padding:4px 11px;border-radius:999px;white-space:nowrap}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.chip.ok{background:var(--mint-bg);color:#067A55}
+.chip.warn{background:var(--warn-bg);color:#9A5603}
+.chip.bad{background:var(--bad-bg);color:var(--bad)}
+.chip.info{background:var(--lav);color:#3D4FB8}
+.chip.info::before{display:none}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:108px 0 88px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:
+  radial-gradient(560px 380px at 88% -6%,rgba(124,92,255,.16),transparent 65%),
+  radial-gradient(520px 360px at -8% 30%,rgba(242,169,59,.15),transparent 65%),
+  radial-gradient(460px 340px at 55% 115%,rgba(47,107,255,.10),transparent 65%)}
+.hero-grid{position:relative;display:grid;grid-template-columns:1.02fr .98fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(2.55rem,5.4vw,4.15rem);font-weight:800;margin:22px 0 20px}
+.hero .sub{font-size:1.16rem;color:var(--ink-soft);max-width:34rem}
+.hero .sub strong{color:var(--ink)}
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap;margin:32px 0 18px}
+.hero-note{font-size:.92rem;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hero-note .dot{width:5px;height:5px;border-radius:50%;background:var(--amber);flex:none}
+
+/* album app mock */
+.album{position:relative}
+.album-page{position:relative;background:#fff;border-radius:30px;box-shadow:var(--shadow);padding:26px 26px 24px 44px;border:1px solid var(--line-blue)}
+.album-page::before{content:"";position:absolute;left:17px;top:22px;bottom:22px;width:10px;
+  background:radial-gradient(circle at 5px 5px,var(--paper) 4.5px,var(--lav-deep) 5px,transparent 5.6px);background-size:10px 34px;background-repeat:repeat-y}
+.album-page::after{content:"";position:absolute;right:34px;top:0;width:20px;height:64px;background:var(--amber);
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);border-radius:0 0 3px 3px;box-shadow:0 6px 12px -6px rgba(185,122,18,.6)}
+.album-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:4px;padding-right:44px}
+.album-head h3{font-size:1.28rem;font-weight:800}
+.album-head p{font-size:.88rem;color:var(--muted)}
+.seal{position:absolute;left:-30px;bottom:-36px;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#FFC766,var(--amber) 68%);
+  color:#6E4703;display:grid;place-items:center;text-align:center;font-family:"Plus Jakarta Sans",Inter,sans-serif;font-weight:800;font-size:.8rem;line-height:1.15;
+  transform:rotate(10deg);box-shadow:0 14px 26px -12px rgba(185,122,18,.75);border:2px dashed rgba(255,255,255,.75);outline:2px solid var(--amber);z-index:2;padding:10px}
+.tabs{display:inline-flex;background:var(--lav);border-radius:999px;padding:4px;margin:16px 0 18px}
+.tabs button{border:0;background:transparent;font-weight:700;font-size:.92rem;color:var(--ink-soft);padding:9px 20px;border-radius:999px;min-height:40px;transition:all .15s}
+.tabs button[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:var(--shadow-sm)}
+.task-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.task{display:flex;gap:13px;align-items:flex-start;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px 16px;transition:opacity .2s}
+.task .check{flex:none;width:26px;height:26px;border-radius:9px;border:2px solid var(--lav-deep);background:#fff;display:grid;place-items:center;margin-top:2px;padding:0;transition:all .15s}
+.task .check svg{width:14px;height:14px;color:#fff;opacity:0}
+.task.done .check{background:var(--mint);border-color:var(--mint)}
+.task.done .check svg{opacity:1}
+.task.done .task-title{text-decoration:line-through;color:var(--muted)}
+.task-body{flex:1;min-width:0}
+.task-title{font-weight:700;font-size:.98rem;line-height:1.35}
+.task-meta{font-size:.84rem;color:var(--muted);margin-top:2px}
+.task .chip{margin-top:2px}
+.album-foot{margin-top:18px;display:flex;align-items:center;gap:14px;padding-left:58px}
+.progress{flex:1;height:10px;border-radius:999px;background:var(--lav);overflow:hidden}
+.progress i{display:block;height:100%;border-radius:999px;background:var(--grad);transition:width .35s ease}
+.album-foot span{font-size:.86rem;font-weight:700;color:var(--ink-soft);white-space:nowrap}
+.float-card{position:absolute;background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:12px 16px;display:flex;gap:11px;align-items:center;border:1px solid var(--line-blue);z-index:2}
+.float-card .ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
+.float-card .ic svg{width:19px;height:19px}
+.float-card b{display:block;font-size:.9rem;line-height:1.25}
+.float-card small{color:var(--muted);font-size:.8rem}
+.float-1{left:-26px;top:-60px;transform:rotate(-3deg)}
+.float-1 .ic{background:var(--mint-bg);color:#067A55}
+.float-2{right:-10px;bottom:-40px;transform:rotate(2deg)}
+.float-2 .ic{background:var(--lav);color:var(--violet)}
+
+/* ---------- numbers strip ---------- */
+.numbers{padding:8px 0 0}
+.numbers-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.num{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:24px 22px;box-shadow:var(--shadow-sm)}
+.num b{font-family:"Plus Jakarta Sans",Inter,sans-serif;font-size:2.15rem;font-weight:800;letter-spacing:-.03em;display:block;line-height:1}
+.num p{color:var(--ink-soft);font-size:.94rem;margin-top:8px;line-height:1.45}
+
+/* ---------- section heads ---------- */
+.head{max-width:44rem;margin-bottom:44px}
+.head.center{margin-left:auto;margin-right:auto;text-align:center}
+.head h2{font-size:clamp(1.95rem,3.6vw,2.7rem);font-weight:800;margin:18px 0 14px}
+.head p{color:var(--ink-soft);font-size:1.08rem}
+
+/* ---------- virada ---------- */
+.virada{background:var(--ink);border-radius:44px;color:#EAF1FA;padding:64px 56px;position:relative;overflow:hidden}
+.virada::before{content:"";position:absolute;inset:0;background:radial-gradient(520px 320px at 100% 0%,rgba(124,92,255,.35),transparent 65%),radial-gradient(420px 300px at 0% 110%,rgba(242,169,59,.22),transparent 65%)}
+.virada>*{position:relative}
+.virada h2{font-size:clamp(1.9rem,3.6vw,2.65rem);font-weight:800;max-width:38rem}
+.virada .lead{color:#B9CBDE;margin-top:14px;max-width:40rem;font-size:1.06rem}
+.versus{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:40px}
+.versus article{border-radius:24px;padding:26px}
+.versus .antes{background:rgba(255,255,255,.06);border:1px dashed rgba(255,255,255,.25)}
+.versus .depois{background:#fff;color:var(--ink)}
+.versus h3{font-size:1.02rem;font-weight:800;margin-bottom:16px;display:flex;align-items:center;gap:9px}
+.versus ul{list-style:none;margin:0;padding:0;display:grid;gap:12px;font-size:.98rem}
+.versus li{display:flex;gap:10px;align-items:flex-start;line-height:1.5}
+.versus li svg{width:19px;height:19px;flex:none;margin-top:3px}
+.antes li{color:#C7D6E6}.antes li svg{color:#F0A08F}
+.depois li svg{color:var(--mint)}
+
+/* ---------- benefits ---------- */
+.bene{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+.bene+.bene{margin-top:96px}
+.bene h2{font-size:clamp(1.85rem,3.4vw,2.55rem);font-weight:800;margin:18px 0 14px}
+.bene .lead{color:var(--ink-soft);font-size:1.07rem}
+.bene ul.ticks{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:13px}
+.bene ul.ticks li{display:flex;gap:11px;align-items:flex-start;line-height:1.55}
+.bene ul.ticks svg{width:21px;height:21px;flex:none;margin-top:2px;color:var(--mint)}
+.bene ul.ticks b{font-weight:700}
+.panel{background:#fff;border:1px solid var(--line-blue);border-radius:30px;box-shadow:var(--shadow);padding:28px;position:relative}
+.panel.lav-panel{background:var(--lav);border-color:var(--lav-deep)}
+.panel h3{font-size:1.12rem;font-weight:800;margin-bottom:18px;display:flex;align-items:center;gap:10px}
+.panel h3 .chip{margin-left:auto}
+.mini-row{display:flex;align-items:center;gap:13px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:13px 15px}
+.mini-row+.mini-row{margin-top:10px}
+.mini-row .ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none}
+.mini-row .ic svg{width:19px;height:19px}
+.mini-row b{display:block;font-size:.95rem;line-height:1.3}
+.mini-row small{color:var(--muted);font-size:.83rem}
+.mini-row .chip{margin-left:auto}
+.service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.service{background:#fff;border:1px solid var(--line-blue);border-radius:18px;padding:16px 14px;text-align:left;box-shadow:var(--shadow-sm)}
+.service .ic{width:38px;height:38px;border-radius:12px;background:var(--lav);color:var(--violet);display:grid;place-items:center;margin-bottom:10px}
+.service .ic svg{width:19px;height:19px}
+.service b{display:block;font-size:.93rem;line-height:1.3}
+.service small{color:var(--muted);font-size:.8rem;line-height:1.4;display:block;margin-top:3px}
+
+/* vistoria demo */
+.vist-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line-blue);border-radius:18px;padding:14px 16px}
+.vist-row+.vist-row{margin-top:10px}
+.vist-row b{font-size:.97rem;min-width:118px}
+.seg{display:inline-flex;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:3px;margin-left:auto}
+.seg button{border:0;background:transparent;font-weight:700;font-size:.83rem;padding:8px 14px;border-radius:999px;min-height:38px;color:var(--muted);transition:all .15s}
+.seg button[aria-pressed="true"][data-v="ok"]{background:var(--mint-bg);color:#067A55}
+.seg button[aria-pressed="true"][data-v="atencao"]{background:var(--warn-bg);color:#9A5603}
+.seg button[aria-pressed="true"][data-v="critico"]{background:var(--bad-bg);color:var(--bad)}
+.vist-result{margin-top:16px;background:var(--ink);color:#EAF1FA;border-radius:18px;padding:17px 19px;font-size:.95rem;line-height:1.55}
+.vist-result b{color:#FFC766}
+.vist-result ul{margin:8px 0 0;padding-left:19px}
+.vist-result li{margin-top:3px}
+
+/* bento */
+.bento{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.bento article{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:28px;box-shadow:var(--shadow-sm);position:relative;overflow:hidden}
+.bento .ic{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;margin-bottom:18px}
+.bento .ic svg{width:24px;height:24px}
+.bento h3{font-size:1.22rem;font-weight:800;margin-bottom:9px}
+.bento p{color:var(--ink-soft);font-size:.99rem}
+.bento .tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.ba{display:flex;gap:10px;margin-top:18px}
+.ba figure{flex:1;margin:0;border-radius:16px;padding:16px 12px;text-align:center;font-weight:700;font-size:.85rem;border:1.5px dashed var(--lav-deep);background:var(--lav);color:#3D4FB8}
+.ba figure.depois{background:var(--mint-bg);border-color:#9ADCC2;color:#067A55}
+.ba figure svg{width:22px;height:22px;display:block;margin:0 auto 7px}
+
+/* ---------- para quem / passos ---------- */
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.who article{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:30px 28px;box-shadow:var(--shadow-sm)}
+.who .avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;margin-bottom:18px}
+.who .avatar svg{width:25px;height:25px}
+.who h3{font-size:1.2rem;font-weight:800;margin-bottom:9px}
+.who p{color:var(--ink-soft);font-size:.99rem}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:step}
+.step{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:28px 24px;box-shadow:var(--shadow-sm);position:relative}
+.step .n{font-family:"Plus Jakarta Sans",Inter,sans-serif;font-weight:800;font-size:1rem;width:42px;height:42px;border-radius:14px;background:var(--grad);color:#fff;display:grid;place-items:center;margin-bottom:18px;box-shadow:0 10px 20px -10px rgba(79,92,255,.8)}
+.step:nth-child(2) .n{background:linear-gradient(120deg,var(--violet),#B45CFF)}
+.step:nth-child(3) .n{background:linear-gradient(120deg,var(--amber),#F2762E)}
+.step:nth-child(4) .n{background:linear-gradient(120deg,var(--mint),#0E9BB5)}
+.step h3{font-size:1.13rem;font-weight:800;margin-bottom:8px}
+.step p{color:var(--ink-soft);font-size:.96rem}
+
+/* ---------- preços ---------- */
+.pricing{background:linear-gradient(180deg,var(--lav) 0%,var(--paper) 92%);border-radius:44px;padding:64px 48px}
+.calc{background:#fff;border:1px solid var(--lav-deep);border-radius:24px;box-shadow:var(--shadow-sm);padding:24px 28px;display:grid;grid-template-columns:1fr auto;gap:10px 36px;align-items:center;margin-bottom:26px}
+.calc label{font-weight:700;font-size:1.02rem}
+.calc .calc-out{text-align:right}
+.calc .calc-out b{font-family:"Plus Jakarta Sans",Inter,sans-serif;font-size:1.65rem;font-weight:800;display:block;line-height:1.1}
+.calc .calc-out span{color:var(--muted);font-size:.9rem}
+.calc input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--violet);height:36px;cursor:pointer}
+.plans{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.plan{background:#fff;border:1.5px solid var(--line-blue);border-radius:24px;padding:26px 20px;text-align:center;transition:all .2s;position:relative}
+.plan .cond{font-weight:700;color:var(--ink-soft);font-size:.93rem;line-height:1.4;min-height:2.6em;display:flex;align-items:center;justify-content:center}
+.plan .price{font-family:"Plus Jakarta Sans",Inter,sans-serif;font-weight:800;font-size:1.72rem;letter-spacing:-.03em;margin:12px 0 2px;line-height:1.05}
+.plan .per{color:var(--muted);font-size:.86rem}
+.plan .tag{position:absolute;top:-13px;left:50%;transform:translateX(-50%) rotate(-2deg);background:var(--amber);color:#6E4703;font-weight:800;font-size:.76rem;padding:5px 13px;border-radius:999px;white-space:nowrap;box-shadow:var(--shadow-sm)}
+.plan.free{border-color:rgba(242,169,59,.7);background:#FFFDF7}
+.plan.active{border-color:var(--violet);box-shadow:0 18px 36px -16px rgba(124,92,255,.55);transform:translateY(-5px)}
+.pricing-note{text-align:center;color:var(--ink-soft);margin-top:26px;font-size:.98rem}
+
+/* ---------- FAQ ---------- */
+.faq{max-width:800px;margin:0 auto;display:grid;gap:12px}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-sm);overflow:hidden}
+.faq summary{list-style:none;cursor:pointer;font-family:"Plus Jakarta Sans",Inter,sans-serif;font-weight:700;font-size:1.05rem;padding:20px 24px;display:flex;align-items:center;gap:14px;min-height:56px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary .plus{margin-left:auto;flex:none;width:32px;height:32px;border-radius:50%;background:var(--lav);color:var(--violet);display:grid;place-items:center;transition:transform .2s}
+.faq summary .plus svg{width:16px;height:16px}
+.faq details[open] summary .plus{transform:rotate(45deg);background:var(--grad);color:#fff}
+.faq .answer{padding:0 24px 22px;color:var(--ink-soft)}
+
+/* ---------- CTA final / footer ---------- */
+.final{background:var(--grad);border-radius:44px;color:#fff;text-align:center;padding:72px 32px;position:relative;overflow:hidden}
+.final::before{content:"";position:absolute;inset:0;background:radial-gradient(460px 280px at 12% 0%,rgba(242,169,59,.4),transparent 65%),radial-gradient(460px 300px at 95% 110%,rgba(255,255,255,.22),transparent 65%)}
+.final>*{position:relative}
+.final h2{font-size:clamp(2rem,4.2vw,3rem);font-weight:800;max-width:40rem;margin:0 auto 16px}
+.final p{color:#E4E9FF;max-width:34rem;margin:0 auto 32px;font-size:1.08rem}
+.btn-white{background:#fff;color:var(--ink);box-shadow:0 16px 30px -14px rgba(22,50,79,.55)}
+.btn-white:hover{transform:translateY(-2px)}
+footer{padding:44px 0 56px}
+.foot{display:flex;align-items:center;gap:20px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:32px}
+.foot p{color:var(--muted);font-size:.92rem}
+.foot .foot-links{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
+.foot .foot-links a{text-decoration:none;font-weight:600;font-size:.92rem;color:var(--ink-soft);padding:10px 13px;border-radius:999px;min-height:40px;display:inline-flex;align-items:center}
+.foot .foot-links a:hover{background:var(--lav)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1020px){
+  .plans{grid-template-columns:repeat(3,1fr)}
+  .steps{grid-template-columns:repeat(2,1fr)}
+  .float-1{left:-6px}
+}
+@media (max-width:860px){
+  section{padding:60px 0}
+  .nav-links{display:none}
+  .nav-in{gap:14px}
+  .btn-nav{margin-left:auto}
+  .hero{padding:44px 0 56px}
+  .hero-grid{grid-template-columns:1fr;gap:52px}
+  .bene{grid-template-columns:1fr;gap:36px}
+  .bene+.bene{margin-top:72px}
+  .bene .panel-wrap{order:2}
+  .numbers-grid{grid-template-columns:repeat(2,1fr)}
+  .versus{grid-template-columns:1fr}
+  .virada{padding:44px 26px;border-radius:34px}
+  .bento,.who{grid-template-columns:1fr}
+  .pricing{padding:44px 22px;border-radius:34px}
+  .calc{grid-template-columns:1fr}
+  .calc .calc-out{text-align:left}
+  .seal{left:auto;right:2px;bottom:auto;top:-34px;width:80px;height:80px;font-size:.72rem}
+  .hero{padding:44px 0 64px}
+  .float-2{bottom:-30px;right:6px}
+  .album{margin-bottom:22px}
+  .album-foot{padding-left:0}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  .plans{grid-template-columns:repeat(2,1fr)}
+  .plan:last-child{grid-column:1/-1}
+  .steps{grid-template-columns:1fr}
+  .service-grid{grid-template-columns:repeat(2,1fr)}
+  .hero-ctas{flex-direction:column}
+  .hero-ctas .btn{width:100%}
+  .hero-note{flex-direction:column;align-items:flex-start;gap:3px}
+  .hero-note .dot{display:none}
+  .float-1{display:none}
+  .album-page{padding:22px 18px 20px 38px}
+  .task{padding:12px 13px}
+  .task .chip{display:none}
+  .vist-row b{min-width:0;width:100%}
+  .seg{margin-left:0}
+  .numbers-grid{gap:11px}
+  .num{padding:19px 17px}
+  .num b{font-size:1.8rem}
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="logo" href="#topo" aria-label="MemoSin — início"><span class="logo-mark">M</span><span>Memo<em>Sin</em></span></a>
+    <nav class="nav-links" aria-label="Seções da página">
+      <a href="#beneficios">Benefícios</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#precos">Preços</a>
+      <a href="#faq">Perguntas</a>
+    </nav>
+    <a class="btn btn-grad btn-nav" href="#precos">Começar grátis</a>
+  </div>
+</header>
+
+<main id="topo">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="sticker amber">✦ Para síndicos, sem distinção</span>
+        <h1>A memória do seu condomínio, <span class="grad-text">em dia.</span></h1>
+        <p class="sub">Seu apoio na correria do dia a dia, seja você síndico morador ou profissional: vistorias, laudos, prazos e demandas organizados num só lugar — para você <strong>parar de depender da própria cabeça</strong>. <strong>1, 2, 3 condomínios ou mais:</strong> o MemoSin acompanha quantos você cuidar, do primeiro em diante.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-grad" href="#precos">Começar pelo 1º condomínio
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <a class="btn btn-ghost" href="#como-funciona">Ver como funciona</a>
+        </div>
+        <p class="hero-note"><span>Grátis até 1 condomínio</span><span class="dot"></span><span>Assinatura conforme os condomínios que você cuida</span><span class="dot"></span><span>Sem letras miúdas</span></p>
+      </div>
+
+      <div class="album" aria-label="Prévia ilustrativa da tela de planejamento do MemoSin">
+        <div class="float-card float-1">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+          <span><b>Laudo do SPDA guardado</b><small>com validade e ART</small></span>
+        </div>
+        <div class="album-page">
+          <div class="album-head">
+            <div>
+              <h3>Seus condomínios, numa página só</h3>
+              <p>O que vence, condomínio por condomínio</p>
+            </div>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Período do planejamento">
+            <button role="tab" id="tab-hoje" aria-selected="true" aria-controls="lista-tarefas">Hoje</button>
+            <button role="tab" id="tab-semana" aria-selected="false" aria-controls="lista-tarefas">Esta semana</button>
+          </div>
+          <ul class="task-list" id="lista-tarefas"></ul>
+          <div class="album-foot">
+            <div class="progress" aria-hidden="true"><i id="progress-bar"></i></div>
+            <span id="progress-label"></span>
+          </div>
+        </div>
+        <div class="seal">condomínio<br>em dia ✓</div>
+        <div class="float-card float-2">
+          <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+          <span><b>Foto antes e depois</b><small>execução registrada</small></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NÚMEROS -->
+  <div class="wrap numbers">
+    <div class="numbers-grid">
+      <div class="num"><b class="grad-text">9</b><p>frentes de manutenção preventiva acompanhadas, do SPDA ao PMOC</p></div>
+      <div class="num"><b class="grad-text">3</b><p>níveis na vistoria EssencialPro: Ok, Atenção e Crítico</p></div>
+      <div class="num"><b class="grad-text">2</b><p>horizontes de planejamento: Hoje e Esta semana</p></div>
+      <div class="num"><b class="grad-text">1</b><p>lugar só para prazos, laudos e demandas</p></div>
+    </div>
+  </div>
+
+  <!-- VIRADA -->
+  <section>
+    <div class="wrap">
+      <div class="virada">
+        <span class="sticker amber">A correria que ninguém vê</span>
+        <h2 style="margin-top:18px">Mais condomínios, mais demandas. Uma cabeça só não dá conta.</h2>
+        <p class="lead">Hoje, o que mantém tudo em dia mora em planilha solta, conversa de WhatsApp e na sua cabeça — seja no condomínio onde você mora ou multiplicado por cada condomínio que você assume. O MemoSin organiza isso como um álbum seu: página por página, com data, foto e documento, para você consultar na correria sem garimpar nada.</p>
+        <div class="versus">
+          <article class="antes">
+            <h3>Do jeito que está hoje</h3>
+            <ul>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>Prazo vencido descoberto quando já virou urgência — ou multa</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>Laudo perdido em e-mail antigo, sem saber a validade</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>Serviço executado sem registro: ninguém prova o que foi feito</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>Demanda anotada em papel solto some no meio da correria — e só reaparece quando cobram</li>
+            </ul>
+          </article>
+          <article class="depois">
+            <h3>Com o MemoSin</h3>
+            <ul>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Cada preventiva com vencimento, periodicidade e norma de referência</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Cofre de laudos e documentos com validade e ART/TRT</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Execução registrada com foto antes e depois, no seu histórico</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Tudo num lugar só, quantos condomínios você cuidar — com o registro do seu trabalho guardado para consulta</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BENEFÍCIOS -->
+  <section id="beneficios" style="padding-top:16px">
+    <div class="wrap">
+
+      <div class="bene">
+        <div>
+          <span class="sticker lav">Planejamento sem planilha</span>
+          <h2>Hoje e esta semana, sem abrir dez planilhas</h2>
+          <p class="lead">As demandas — de um condomínio só ou de vários — numa visão só, ordenadas pelo que vence primeiro. Você abre o MemoSin e já sabe onde precisa estar e o que pode esperar, sem misturar um condomínio com o outro.</p>
+          <ul class="ticks">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>Visão Hoje</b> para o que não pode passar, <b>Esta semana</b> para se programar</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Status por cor: <b>em dia</b>, <b>vencendo</b> e <b>vencido</b> — leitura em segundos</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Emergência registrada na hora, sem bagunçar o planejamento</span></li>
+          </ul>
+        </div>
+        <div class="panel-wrap">
+          <div class="panel">
+            <h3>Esta semana nos seus condomínios <span class="chip info">exemplo</span></h3>
+            <div class="mini-row">
+              <span class="ic" style="background:var(--bad-bg);color:var(--bad)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>
+              <span><b>Extintores — recarga</b><small>Condomínio A · venceu ontem</small></span>
+              <span class="chip bad">vencido</span>
+            </div>
+            <div class="mini-row">
+              <span class="ic" style="background:var(--warn-bg);color:var(--warn)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
+              <span><b>Caixa d'água — limpeza e laudo</b><small>Condomínio B · vence em 6 dias</small></span>
+              <span class="chip warn">vencendo</span>
+            </div>
+            <div class="mini-row">
+              <span class="ic" style="background:var(--mint-bg);color:#067A55"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>
+              <span><b>Gerador — teste e manutenção</b><small>Condomínio C · executado e registrado</small></span>
+              <span class="chip ok">em dia</span>
+            </div>
+            <div class="mini-row">
+              <span class="ic" style="background:var(--lav);color:var(--violet)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v6h6M9 20H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2h-4"/><path d="M9 13h6M9 17h4"/></svg></span>
+              <span><b>PMOC — ar-condicionado</b><small>Condomínio A · laudo no cofre</small></span>
+              <span class="chip ok">em dia</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bene">
+        <div class="panel-wrap">
+          <div class="panel lav-panel">
+            <h3>Preventivas acompanhadas</h3>
+            <div class="service-grid" id="service-grid"></div>
+          </div>
+        </div>
+        <div>
+          <span class="sticker lav">Manutenção preventiva</span>
+          <h2>Cada sistema com prazo, periodicidade e norma</h2>
+          <p class="lead">Nada de lembrete genérico. Cada tarefa nasce com vencimento, periodicidade e a referência de norma que sustenta a cobrança — para você responder com fundamento quando o conselho perguntar “por que agora?”.</p>
+          <ul class="ticks">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>SPDA, elevador, extintores, gerador, bombas</b> e as demais frentes críticas</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span><b>PMOC de ar-condicionado</b> incluído, para condomínios com área comum climatizada</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Executou, registrou: a <b>próxima data já nasce</b> da periodicidade</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="bene">
+        <div>
+          <span class="sticker amber">Vistoria EssencialPro</span>
+          <h2>Vistoriou, virou tarefa. Sem retrabalho.</h2>
+          <p class="lead">Na vistoria EssencialPro você classifica cada sistema — <b>Ok, Atenção ou Crítico</b> — e o que não está Ok entra direto no planejamento, como tarefa com prazo. Experimente:</p>
+          <ul class="ticks">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>Método de vistoria pensado para a <b>rotina de quem é síndico</b> — morador ou profissional</span></li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span>O relatório da vistoria fica <b>guardado no seu histórico</b>, junto das demais demandas dos seus condomínios</span></li>
+          </ul>
+        </div>
+        <div class="panel-wrap">
+          <div class="panel">
+            <h3>Vistoria EssencialPro <span class="chip info">toque para testar</span></h3>
+            <div id="vistoria"></div>
+            <div class="vist-result" id="vistoria-result" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- BENTO: cofre / execução / exportação -->
+  <section style="padding-top:8px">
+    <div class="wrap">
+      <div class="head center">
+        <span class="sticker lav">Seu álbum de trabalho</span>
+        <h2>Guardado, provado e fácil de compartilhar</h2>
+        <p>Documento, foto e lista: tudo o que comprova o trabalho fica junto da tarefa que o gerou.</p>
+      </div>
+      <div class="bento">
+        <article>
+          <span class="ic" style="background:var(--lav);color:var(--violet)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+          <h3>Cofre de laudos e documentos</h3>
+          <p>Laudos, certificados e documentos com <b>data de validade</b> e <b>ART/TRT</b> registrados. Quando vence, o MemoSin avisa — antes de virar problema.</p>
+          <div class="tags"><span class="chip ok">validade acompanhada</span><span class="chip info">ART / TRT</span></div>
+        </article>
+        <article>
+          <span class="ic" style="background:#FFF3DC;color:var(--amber-deep)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+          <h3>Execução com foto antes e depois</h3>
+          <p>Registro guiado de cada serviço executado, com foto do antes e do depois no seu histórico. Prestação de contas vira mostrar a página.</p>
+          <div class="ba">
+            <figure><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>antes</figure>
+            <figure class="depois"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>depois ✓</figure>
+          </div>
+        </article>
+        <article>
+          <span class="ic" style="background:var(--mint-bg);color:#067A55"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg></span>
+          <h3>Lista por serviço, pronta para orçar</h3>
+          <p>Exporte a lista de serviços em <b>PDF ou CSV</b> — <b>sem valor pago e sem nome de prestador</b>. Você pede orçamento comparável sem expor o seu histórico comercial.</p>
+          <div class="tags"><span class="chip info">PDF</span><span class="chip info">CSV</span><span class="chip ok">sem valores</span></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PARA QUEM -->
+  <section style="padding-top:8px">
+    <div class="wrap">
+      <div class="head">
+        <span class="sticker lav">Para quem é</span>
+        <h2>Feito para quem responde pelo condomínio</h2>
+        <p>Síndico morador ou profissional, sem distinção. O que muda é só quantos condomínios estão sob o seu cuidado.</p>
+      </div>
+      <div class="who">
+        <article>
+          <span class="avatar" style="background:var(--lav);color:var(--violet)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg></span>
+          <h3>Síndico morador, 1 condomínio</h3>
+          <p>Você mora onde é síndico e responde por tudo: preventivas, laudos e prazos do seu condomínio organizados num só lugar — e o plano para começar é grátis.</p>
+        </article>
+        <article>
+          <span class="avatar" style="background:#FFF3DC;color:var(--amber-deep)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>
+          <h3>Quem cuida de vários condomínios</h3>
+          <p>Você assumiu outro condomínio e as demandas se multiplicaram. Cada um tem suas próprias preventivas, prazos e documentos, e o MemoSin junta tudo em Hoje e Esta semana — para nenhum vencimento depender da sua memória. E o histórico que você constrói é seu.</p>
+        </article>
+        <article>
+          <span class="avatar" style="background:var(--mint-bg);color:#067A55"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <h3>Quem precisa provar o trabalho</h3>
+          <p>Conselho, assembleia ou administradora pedindo contas? Histórico com foto, documento e data responde por você — sem garimpar conversa antiga.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMO FUNCIONA -->
+  <section id="como-funciona" style="padding-top:8px">
+    <div class="wrap">
+      <div class="head center">
+        <span class="sticker amber">Como funciona</span>
+        <h2>Do cadastro ao “em dia” em quatro passos</h2>
+      </div>
+      <div class="steps">
+        <article class="step"><span class="n">1</span><h3>Cadastre seu condomínio</h3><p>Comece pelo seu condomínio — é grátis. Se assumir outro condomínio, ele entra com suas próprias preventivas e prazos.</p></article>
+        <article class="step"><span class="n">2</span><h3>Monte as preventivas</h3><p>Cada sistema entra com vencimento, periodicidade e referência de norma.</p></article>
+        <article class="step"><span class="n">3</span><h3>Vistorie e registre</h3><p>Vistoria EssencialPro gera as tarefas; a execução entra com foto antes e depois.</p></article>
+        <article class="step"><span class="n">4</span><h3>Acompanhe e exporte</h3><p>Hoje e Esta semana mostram o que vence. Precisou orçar? Lista em PDF ou CSV.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PREÇOS -->
+  <section id="precos" style="padding-top:8px">
+    <div class="wrap">
+      <div class="pricing">
+        <div class="head center">
+          <span class="sticker amber">Preços às claras</span>
+          <h2>A assinatura acompanha quantos condomínios você cuida. Só.</h2>
+          <p>Mensal, conforme quantos condomínios você cuida. Arraste e veja em qual faixa você cai:</p>
+        </div>
+        <div class="calc">
+          <label for="calc-range">Quantos condomínios você cuida? <span id="calc-count" class="grad-text" style="font-weight:800">4 condomínios</span></label>
+          <div class="calc-out"><b id="calc-price">R$ 79,90</b><span id="calc-plan">por mês · plano até 6 condomínios</span></div>
+          <input type="range" id="calc-range" min="1" max="20" step="1" value="4" aria-label="Número de condomínios">
+        </div>
+        <div class="plans" id="plans"></div>
+        <p class="pricing-note">Quem contrata é você, síndico — morador ou profissional — e o histórico do seu trabalho fica com você. Comece <b>grátis com um condomínio</b> e suba de plano apenas quando assumir outros.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" style="padding-top:8px">
+    <div class="wrap">
+      <div class="head center">
+        <span class="sticker lav">Perguntas frequentes</span>
+        <h2>O que síndicos perguntam antes de começar</h2>
+      </div>
+      <div class="faq" id="faq-list"></div>
+    </div>
+  </section>
+
+  <!-- CTA FINAL -->
+  <section style="padding-top:8px">
+    <div class="wrap">
+      <div class="final">
+        <h2>Comece pelo primeiro condomínio. É grátis.</h2>
+        <p>Monte as preventivas, guarde os laudos e tire as demandas da cabeça. Se você assumir mais condomínios, o plano acompanha.</p>
+        <a class="btn btn-white" href="#precos">Ver os planos
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <a class="logo" href="#topo" aria-label="MemoSin — voltar ao topo"><span class="logo-mark">M</span><span>Memo<em>Sin</em></span></a>
+    <p>A memória do seu condomínio, em dia.<br>Apoio ao síndico — morador ou profissional — na correria do dia a dia: manutenções preventivas e responsabilidades operacionais de quantos condomínios você cuidar.</p>
+    <nav class="foot-links" aria-label="Links do rodapé">
+      <a href="#beneficios">Benefícios</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#precos">Preços</a>
+      <a href="#faq">Perguntas</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var checkSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+
+  /* ----- hero: Hoje / Esta semana ----- */
+  var TASKS = {
+    hoje: [
+      {t:"Extintores — recarga", m:"Condomínio A · venceu ontem", chip:"bad", label:"vencido", done:false},
+      {t:"Elevador — manutenção mensal", m:"Condomínio B · visita de hoje", chip:"warn", label:"hoje", done:false},
+      {t:"Bombas — teste de funcionamento", m:"Condomínio C · registrado com foto", chip:"ok", label:"em dia", done:true},
+      {t:"Dedetização — áreas comuns", m:"Condomínio A · certificado no cofre", chip:"ok", label:"em dia", done:true}
+    ],
+    semana: [
+      {t:"Caixa d'água — limpeza e laudo", m:"Condomínio B · vence em 6 dias", chip:"warn", label:"vencendo", done:false},
+      {t:"SPDA — inspeção e laudo", m:"Condomínio C · ART a anexar", chip:"warn", label:"vencendo", done:false},
+      {t:"Gerador — teste e manutenção", m:"Condomínio A · executado e registrado", chip:"ok", label:"em dia", done:true},
+      {t:"Caixa de gordura — limpeza", m:"Condomínio B · foto antes/depois pendente", chip:"warn", label:"vencendo", done:false},
+      {t:"PMOC — ar-condicionado", m:"Condomínio C · laudo no cofre", chip:"ok", label:"em dia", done:true}
+    ]
+  };
+  var current = "hoje";
+  var listEl = document.getElementById("lista-tarefas");
+  var barEl = document.getElementById("progress-bar");
+  var labelEl = document.getElementById("progress-label");
+
+  function renderTasks(){
+    var tasks = TASKS[current];
+    listEl.innerHTML = tasks.map(function(task, i){
+      return '<li class="task' + (task.done ? " done" : "") + '">' +
+        '<button class="check" data-i="' + i + '" aria-pressed="' + task.done + '" aria-label="Marcar como concluída: ' + task.t + '">' + checkSvg + '</button>' +
+        '<span class="task-body"><span class="task-title">' + task.t + '</span>' +
+        '<span class="task-meta" style="display:block">' + task.m + '</span></span>' +
+        '<span class="chip ' + task.chip + '">' + task.label + '</span></li>';
+    }).join("");
+    var done = tasks.filter(function(t){ return t.done; }).length;
+    barEl.style.width = Math.round(done / tasks.length * 100) + "%";
+    labelEl.textContent = done + " de " + tasks.length + " em dia";
+    listEl.querySelectorAll(".check").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var task = TASKS[current][Number(btn.getAttribute("data-i"))];
+        task.done = !task.done;
+        if (task.done){ task.chip = "ok"; task.label = "em dia"; }
+        renderTasks();
+      });
+    });
+  }
+  var tabHoje = document.getElementById("tab-hoje");
+  var tabSemana = document.getElementById("tab-semana");
+  function setTab(which){
+    current = which;
+    tabHoje.setAttribute("aria-selected", which === "hoje");
+    tabSemana.setAttribute("aria-selected", which === "semana");
+    renderTasks();
+  }
+  tabHoje.addEventListener("click", function(){ setTab("hoje"); });
+  tabSemana.addEventListener("click", function(){ setTab("semana"); });
+  renderTasks();
+
+  /* ----- serviços preventivos ----- */
+  var icon = function(path){
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + path + '</svg>';
+  };
+  var SERVICES = [
+    ["SPDA", "para-raios e aterramento", icon('<path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/>')],
+    ["Caixa d'água", "limpeza e laudo", icon('<path d="M12 2.7 6.7 8.5a7.5 7.5 0 1 0 10.6 0L12 2.7z"/>')],
+    ["Elevador", "manutenção e inspeção", icon('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="m9.5 10 2.5-2.5L14.5 10M9.5 14l2.5 2.5 2.5-2.5"/>')],
+    ["Extintores", "recarga e validade", icon('<path d="M10 22h4M12 12v10M9 12h6l1 10H8l1-10zM12 12V8a3 3 0 0 1 3-3h1M9 5h6"/>')],
+    ["Gerador", "teste e manutenção", icon('<rect x="2" y="7" width="16" height="12" rx="2"/><path d="M22 11v4M6 11v4M10 11v4"/>')],
+    ["Bombas", "recalque e funcionamento", icon('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.2 2.2M16.9 16.9l2.2 2.2M19.1 4.9l-2.2 2.2M7.1 16.9l-2.2 2.2"/>')],
+    ["Caixa de gordura", "limpeza programada", icon('<path d="M4 10h16l-1.5 10a2 2 0 0 1-2 1.7h-9A2 2 0 0 1 5.5 20L4 10zM2 10h20M9 6c0-2 6-2 6 0"/>')],
+    ["Dedetização", "controle de pragas", icon('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>')],
+    ["PMOC", "ar-condicionado", icon('<path d="M12 2v20M12 12 4 6M12 12l8-6M12 12l-8 6M12 12l8 6M8.5 4.5 12 7l3.5-2.5M8.5 19.5 12 17l3.5 2.5"/>')]
+  ];
+  document.getElementById("service-grid").innerHTML = SERVICES.map(function(s){
+    return '<div class="service"><span class="ic">' + s[2] + '</span><b>' + s[0] + '</b><small>' + s[1] + '</small></div>';
+  }).join("");
+
+  /* ----- vistoria EssencialPro (demo) ----- */
+  var SYSTEMS = [
+    {name:"Elevador", state:"ok"},
+    {name:"Gerador", state:"atencao"},
+    {name:"Bombas", state:"ok"},
+    {name:"Caixa de gordura", state:"critico"}
+  ];
+  var OPTIONS = [["ok","Ok"],["atencao","Atenção"],["critico","Crítico"]];
+  var vistEl = document.getElementById("vistoria");
+  var resultEl = document.getElementById("vistoria-result");
+
+  function renderVistoria(){
+    vistEl.innerHTML = SYSTEMS.map(function(sys, i){
+      var btns = OPTIONS.map(function(opt){
+        return '<button data-sys="' + i + '" data-v="' + opt[0] + '" aria-pressed="' + (sys.state === opt[0]) + '">' + opt[1] + '</button>';
+      }).join("");
+      return '<div class="vist-row"><b>' + sys.name + '</b><span class="seg" role="group" aria-label="Estado de ' + sys.name + '">' + btns + '</span></div>';
+    }).join("");
+    vistEl.querySelectorAll("button").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        SYSTEMS[Number(btn.getAttribute("data-sys"))].state = btn.getAttribute("data-v");
+        renderVistoria();
+      });
+    });
+    var pending = SYSTEMS.filter(function(s){ return s.state !== "ok"; });
+    if (!pending.length){
+      resultEl.innerHTML = "Tudo <b>Ok</b> — nenhuma tarefa gerada. A vistoria fica guardada no seu histórico: tudo <b>em dia ✓</b>";
+    } else {
+      resultEl.innerHTML = "A vistoria gerou <b>" + pending.length + (pending.length === 1 ? " tarefa" : " tarefas") + "</b> no planejamento:" +
+        "<ul>" + pending.map(function(s){
+          return "<li>" + s.name + " — " + (s.state === "critico" ? "crítico, tratar primeiro" : "atenção, programar correção") + "</li>";
+        }).join("") + "</ul>";
+    }
+  }
+  renderVistoria();
+
+  /* ----- preços ----- */
+  var PLANS = [
+    {max:1, cond:"Até 1 condomínio", price:"Grátis", per:"para começar", free:true},
+    {max:3, cond:"Até 3 condomínios", price:"R$ 49,90", per:"por mês"},
+    {max:6, cond:"Até 6 condomínios", price:"R$ 79,90", per:"por mês"},
+    {max:12, cond:"Até 12 condomínios", price:"R$ 129,90", per:"por mês"},
+    {max:Infinity, cond:"Acima de 12 condomínios", price:"R$ 209,90", per:"por mês"}
+  ];
+  var plansEl = document.getElementById("plans");
+  plansEl.innerHTML = PLANS.map(function(p, i){
+    return '<article class="plan' + (p.free ? " free" : "") + '" data-plan="' + i + '">' +
+      (p.free ? '<span class="tag">comece aqui</span>' : "") +
+      '<p class="cond">' + p.cond + '</p><p class="price">' + p.price + '</p><p class="per">' + p.per + '</p></article>';
+  }).join("");
+
+  var range = document.getElementById("calc-range");
+  var countEl = document.getElementById("calc-count");
+  var priceEl = document.getElementById("calc-price");
+  var planEl = document.getElementById("calc-plan");
+  function renderCalc(){
+    var n = Number(range.value);
+    var idx = PLANS.findIndex(function(p){ return n <= p.max; });
+    var plan = PLANS[idx];
+    countEl.textContent = n + (n === 20 ? "+" : "") + (n === 1 ? " condomínio" : " condomínios");
+    priceEl.textContent = plan.price;
+    planEl.textContent = plan.free
+      ? "plano gratuito · até 1 condomínio"
+      : "por mês · plano " + plan.cond.toLowerCase();
+    plansEl.querySelectorAll(".plan").forEach(function(el, i){
+      el.classList.toggle("active", i === idx);
+    });
+  }
+  range.addEventListener("input", renderCalc);
+  renderCalc();
+
+  /* ----- FAQ ----- */
+  var FAQ = [
+    ["Sou síndico morador, de um condomínio só. O MemoSin é para mim?",
+     "Sim. O MemoSin é para síndicos, sem distinção: morador ou profissional, cuidando de um condomínio só ou de vários. Com um condomínio só, o plano gratuito já organiza suas preventivas, vistorias, laudos e prazos. Se você assumir outros condomínios, a assinatura acompanha."],
+    ["O MemoSin é meu ou do condomínio?",
+     "Seu. É você, síndico, quem contrata: vistorias, laudos, execuções com foto e prazos formam o arquivo histórico do seu trabalho. Se você sair de um condomínio, esse arquivo continua com você, para consultar o que foi feito enquanto você era síndico dele. Já um condomínio novo começa do zero no MemoSin — você cadastra as preventivas, os prazos e os documentos dele, sem reaproveitar a organização do condomínio anterior."],
+    ["Quais manutenções preventivas o MemoSin acompanha?",
+     "SPDA, caixa d'água, elevador, extintores, gerador, bombas, caixa de gordura, dedetização e o PMOC de ar-condicionado — cada tarefa com vencimento, periodicidade e referência de norma."],
+    ["Como funciona a vistoria EssencialPro?",
+     "Você percorre os sistemas do condomínio classificando cada um como Ok, Atenção ou Crítico. O que não está Ok vira tarefa no planejamento automaticamente, e o relatório da vistoria fica guardado no seu histórico."],
+    ["A lista exportada mostra valores e prestadores?",
+     "Não. A exportação por serviço, em PDF ou CSV, sai sem valor pago e sem nome de prestador — justamente para você pedir orçamentos comparáveis sem expor o seu histórico comercial."],
+    ["Como é cobrado? E se eu assumir mais condomínios?",
+     "A assinatura é mensal e acompanha quantos condomínios você cuida: grátis até 1, R$ 49,90 até 3, R$ 79,90 até 6, R$ 129,90 até 12 e R$ 209,90 acima de 12. Passou a cuidar de mais condomínios, você sobe de faixa; nada além disso."]
+  ];
+  document.getElementById("faq-list").innerHTML = FAQ.map(function(item){
+    return '<details><summary>' + item[0] +
+      '<span class="plus"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></summary>' +
+      '<p class="answer">' + item[1] + '</p></details>';
+  }).join("");
+})();
+</script>
+</body>
+</html>
